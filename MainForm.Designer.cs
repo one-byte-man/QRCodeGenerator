@@ -1,6 +1,6 @@
 ﻿namespace QRCodeGenerator;
 
-partial class Form1
+partial class MainForm
 {
     private System.ComponentModel.IContainer components = null;
 
@@ -152,7 +152,7 @@ partial class Form1
         formatComboBox.Size = new Size(360, 36);
         formatComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
         formatComboBox.Font = new Font("Segoe UI", 11);
-        formatComboBox.Items.AddRange(new object[] { "TYPE (.PNG)", "TYPE (.SVG)", "TYPE (.PDF)" });
+        formatComboBox.Items.AddRange(new object[] { ".PNG", ".JPEG", ".PDF" });
         formatComboBox.SelectedIndex = 0;
 
         downloadButton.Location = new Point(80, 490);
