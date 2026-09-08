@@ -30,6 +30,10 @@ partial class MainForm
     private readonly Panel qrContainerPanel = new();
     private readonly PictureBox qrPictureBox = new();
     private readonly Label previewLabel = new();
+    private readonly Label sizeLabel = new();
+    private readonly TrackBar sizeTrackBar = new();
+    private readonly TextBox sizeValueTextBox = new();
+    private readonly Label pixelLabel = new();
     private readonly ComboBox formatComboBox = new();
     private readonly Button downloadButton = new();
 
@@ -40,7 +44,7 @@ partial class MainForm
         components = new System.ComponentModel.Container();
 
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1100, 680);
+        ClientSize = new Size(1100, 720);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "QR Code Generator";
 
@@ -155,14 +159,69 @@ partial class MainForm
         qrContainerPanel.Controls.Add(previewLabel);
         qrContainerPanel.Controls.Add(qrPictureBox);
 
-        formatComboBox.Location = new Point(20, 436);
+        sizeLabel.Location = new Point(20, 430);
+        sizeLabel.Size = new Size(120, 30);
+        sizeLabel.Text = "QR SIZE";
+        sizeLabel.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+
+        sizeValueTextBox.Location = new Point(285, 430);
+        sizeValueTextBox.Size = new Size(70, 30);
+        sizeValueTextBox.Text = "800";
+        sizeValueTextBox.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+        sizeValueTextBox.BorderStyle = BorderStyle.FixedSingle;
+        sizeValueTextBox.TextAlign = HorizontalAlignment.Right;
+        sizeValueTextBox.KeyPress += (s, e) =>
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        };
+        sizeValueTextBox.Leave += (s, e) =>
+        {
+            UpdateQrSizeFromTextBox();
+        };
+        sizeValueTextBox.KeyDown += (s, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                UpdateQrSizeFromTextBox();
+                e.SuppressKeyPress = true;
+            }
+        };
+
+        pixelLabel.Location = new Point(360, 430);
+        pixelLabel.Size = new Size(40, 30);
+        pixelLabel.Text = "px";
+        pixelLabel.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+        pixelLabel.TextAlign = ContentAlignment.MiddleLeft;
+
+        sizeTrackBar.Location = new Point(20, 455);
+        sizeTrackBar.Size = new Size(360, 45);
+
+        sizeTrackBar.Minimum = 200;
+        sizeTrackBar.Maximum = 2000;
+        sizeTrackBar.Value = 800;
+
+        sizeTrackBar.TickFrequency = 200;
+        sizeTrackBar.SmallChange = 50;
+        sizeTrackBar.LargeChange = 200;
+
+        sizeTrackBar.ValueChanged += (s, e) =>
+        {
+            sizeValueTextBox.Text = sizeTrackBar.Value.ToString();
+        };
+
+
+
+        formatComboBox.Location = new Point(20, 520);
         formatComboBox.Size = new Size(360, 36);
         formatComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
         formatComboBox.Font = new Font("Segoe UI", 11);
         formatComboBox.Items.AddRange(new object[] { ".PNG", ".JPEG", ".PDF" });
         formatComboBox.SelectedIndex = 0;
 
-        downloadButton.Location = new Point(80, 490);
+        downloadButton.Location = new Point(80, 575);
         downloadButton.Size = new Size(240, 46);
         downloadButton.Text = "DOWNLOAD";
         downloadButton.Font = new Font("Segoe UI", 11, FontStyle.Bold);
@@ -171,7 +230,14 @@ partial class MainForm
         downloadButton.Cursor = Cursors.Hand;
 
         rightPanel.Controls.Add(themeToggleButton);
+
         rightPanel.Controls.Add(qrContainerPanel);
+
+        rightPanel.Controls.Add(sizeLabel);
+        rightPanel.Controls.Add(sizeValueTextBox);
+        rightPanel.Controls.Add(pixelLabel);
+        rightPanel.Controls.Add(sizeTrackBar);
+
         rightPanel.Controls.Add(formatComboBox);
         rightPanel.Controls.Add(downloadButton);
 
@@ -186,7 +252,7 @@ partial class MainForm
     {
         Color bgForm = dark ? Color.FromArgb(15, 23, 42) : Color.FromArgb(248, 249, 250);
         Color surfaceCard = dark ? Color.FromArgb(30, 41, 59) : Color.White;
-        Color textMain = dark ? Color.FromArgb(241, 245, 249) : Color.FromArgb(30, 41, 59);
+        Color textMain = dark ? Color.White : Color.Black;
         Color textMuted = dark ? Color.FromArgb(148, 163, 184) : Color.FromArgb(100, 116, 139);
         Color borderTone = dark ? Color.FromArgb(51, 65, 85) : Color.FromArgb(203, 213, 225);
 
@@ -221,6 +287,7 @@ partial class MainForm
         inputTextBox.BackColor = surfaceCard;
         inputTextBox.ForeColor = textMain;
         clearButton.ForeColor = textMuted;
+        pixelLabel.ForeColor = textMuted;
 
         generateButton.BackColor = primaryBlue;
         generateButton.ForeColor = Color.White;
@@ -229,6 +296,10 @@ partial class MainForm
         previewLabel.ForeColor = textMuted;
         previewLabel.BackColor = surfaceCard;
         qrPictureBox.BackColor = surfaceCard;
+
+        sizeLabel.ForeColor = textMain;
+        sizeValueTextBox.BackColor = surfaceCard;
+        sizeValueTextBox.ForeColor = textMain;
 
         formatComboBox.BackColor = surfaceCard;
         formatComboBox.ForeColor = textMain;

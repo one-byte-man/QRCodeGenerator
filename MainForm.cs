@@ -26,4 +26,21 @@ public partial class MainForm : Form
         qrPictureBox.Visible = true;
         previewLabel.Visible = false;
     }
+
+    private void UpdateQrSizeFromTextBox()
+    {
+        if (!int.TryParse(sizeValueTextBox.Text, out int value))
+        {
+            value = sizeTrackBar.Value;
+        }
+
+        value = Math.Clamp(
+            value,
+            sizeTrackBar.Minimum,
+            sizeTrackBar.Maximum
+        );
+
+        sizeValueTextBox.Text = value.ToString();
+        sizeTrackBar.Value = value;
+    }
 }
