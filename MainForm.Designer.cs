@@ -99,7 +99,13 @@ partial class MainForm
         clearButton.FlatAppearance.BorderSize = 0;
         clearButton.BackColor = Color.Transparent;
         clearButton.Cursor = Cursors.Hand;
-        clearButton.Click += (s, e) => inputTextBox.Clear();
+        clearButton.Click += (s, e) =>
+        {
+            inputTextBox.Clear();
+
+            previewLabel.Visible = true;
+            qrPictureBox.Visible = false;
+        };
 
         inputBorderPanel.Controls.Add(clearButton);
         inputBorderPanel.Controls.Add(inputTextBox);
@@ -111,6 +117,7 @@ partial class MainForm
         generateButton.FlatStyle = FlatStyle.Flat;
         generateButton.FlatAppearance.BorderSize = 0;
         generateButton.Cursor = Cursors.Hand;
+        generateButton.Click += (s, e) => GenerateQRCode();
 
         leftPanel.Controls.Add(titleLabel);
         leftPanel.Controls.Add(inputLabel);
