@@ -228,6 +228,7 @@ partial class MainForm
         downloadButton.FlatStyle = FlatStyle.Flat;
         downloadButton.FlatAppearance.BorderSize = 0;
         downloadButton.Cursor = Cursors.Hand;
+        downloadButton.Click += (s, e) => DownloadQRCode();
 
         rightPanel.Controls.Add(themeToggleButton);
 
