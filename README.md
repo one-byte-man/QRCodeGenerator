@@ -99,4 +99,6 @@ QRCodeGenerator/
 
 ## License
 
-This is a personal learning and development project. Third-party libraries are subject to their respective licenses.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+Third-party libraries are subject to their respective licenses.
