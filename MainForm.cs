@@ -1,6 +1,8 @@
 namespace QRCodeGenerator;
 
 using QRCoder;
+using PdfSharp.Drawing;
+using PdfSharp.Pdf;
 
 public partial class MainForm : Form
 {
@@ -62,6 +64,7 @@ public partial class MainForm : Form
         sizeTrackBar.Value = value;
     }
 
+
     private void DownloadQRCode()
     {
         if (qrPictureBox.Image == null)
@@ -74,23 +77,109 @@ public partial class MainForm : Form
             return;
         }
 
+        string selectedFormat = formatComboBox.SelectedItem?.ToString() ?? ".PNG";
+
         using SaveFileDialog saveFileDialog = new();
 
-        saveFileDialog.Filter = "PNG Image (*.png)|*.png";
-
-        saveFileDialog.FileName = "qrcode.png";
-
-        if (saveFileDialog.ShowDialog() == DialogResult.OK)
+        switch (selectedFormat)
         {
-            qrPictureBox.Image.Save(
-                saveFileDialog.FileName,
-                System.Drawing.Imaging.ImageFormat.Png
-            );
+            case ".PNG":
+                saveFileDialog.Filter = "PNG Image (*.png)|*.png";
+                saveFileDialog.FileName = "qrcode.png";
+                break;
+
+            case ".JPEG":
+                saveFileDialog.Filter = "JPEG Image (*.jpeg)|*.jpeg";
+                saveFileDialog.FileName = "qrcode.jpeg";
+                break;
+
+            case ".PDF":
+                saveFileDialog.Filter = "PDF Document (*.pdf)|*.pdf";
+                saveFileDialog.FileName = "qrcode.pdf";
+                break;
+        }
+
+        if (saveFileDialog.ShowDialog() != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            switch (selectedFormat)
+            {
+                case ".PNG":
+
+                    qrPictureBox.Image.Save(
+                        saveFileDialog.FileName,
+                        System.Drawing.Imaging.ImageFormat.Png
+                    );
+
+                    break;
+
+                case ".JPEG":
+
+                    qrPictureBox.Image.Save(
+                        saveFileDialog.FileName,
+                        System.Drawing.Imaging.ImageFormat.Jpeg
+                    );
+
+                    break;
+
+                case ".PDF":
+
+                    using (MemoryStream imageStream = new MemoryStream())
+                    {
+                        qrPictureBox.Image.Save(
+                            imageStream,
+                            System.Drawing.Imaging.ImageFormat.Png
+                        );
+
+                        imageStream.Position = 0;
+
+                        using (XImage pdfImage = XImage.FromStream(imageStream))
+                        {
+                            using (PdfDocument document = new PdfDocument())
+                            {
+                                PdfPage page = document.AddPage();
+                                page.Size = PdfSharp.PageSize.A4;
+
+                                using (XGraphics graphics = XGraphics.FromPdfPage(page))
+                                {
+                                    double imageSize = 300;
+
+                                    double x = (page.Width.Point - imageSize) / 2;
+                                    double y = (page.Height.Point - imageSize) / 2;
+
+                                    graphics.DrawImage(
+                                        pdfImage,
+                                        x,
+                                        y,
+                                        imageSize,
+                                        imageSize
+                                    );
+                                }
+
+                                document.Save(saveFileDialog.FileName);
+                            }
+                        }
+                    }
+
+                    break;
+            }
 
             MessageBox.Show(
-                "QR code saved successfully!",
+                "File saved successfully!",
                 "Download"
             );
         }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "An error occurred while saving the file:\n" + ex.Message,
+                "Download Error"
+            );
+        }
     }
+
 }
